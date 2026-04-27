@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>113403547 張茗崴</title>
+    <style>
+        /* --- 基礎頁面樣式 (灰色底) --- */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0; /* 全螢幕背景灰色 */
+            margin: 0;
+            padding: 50px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* --- 白色主容器 (設定陰影和圓角) --- */
+        .image-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 10px; 
+            background-color: white;
+            padding: 20px;
+            
+            /* 👇 關鍵修改：把這裡從 1000px 改成 650px 👇 */
+            max-width: 650px; 
+            
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+
+        /* 1. 左邊圖片樣式：no distortion, 33%, radius 18px */
+        .img-left {
+            width: 33%;
+            height: 300px;
+            border-radius: 18px;
+            
+            /* 關鍵屬性：裁切並填滿，保持比例不變形 */
+            object-fit: cover; 
+            
+            background-color: #ddd; /* 圖片載入前的底色 */
+        }
+
+        /* 2. 中間圖片樣式：正圓形, 150px x 150px */
+        .img-middle {
+            width: 150px;
+            height: 150px;
+            border-radius: 150px;
+            flex-shrink: 0; /* 確保圓形不會被擠壓 */
+            object-fit: cover;
+        }
+
+        /* 3. 右邊圖片樣式：distortion, 33%, height 300px */
+        .img-right {
+            width: 33%;
+            height: 300px;
+            
+            /* 不設定 object-fit，會產生變形 (distortion) */
+            background-color: #ddd; /* 圖片載入前的底色 */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="image-container">
+        <img id="imgLeft" class="img-left" alt="左側隨機狗圖片">
+        
+        <img class="img-middle" alt="中間花朵圖" src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80">
+        
+        <img id="imgRight" class="img-right" alt="右側隨機狗圖片">
+    </div>
+
+    <script>
+        async function setRandomDogImages() {
+            const leftImg = document.getElementById('imgLeft');
+            const rightImg = document.getElementById('imgRight');
+
+            // 載入中時設定提示文字
+            leftImg.alt = '圖片載入中...';
+            rightImg.alt = '圖片載入中...';
+
+            try {
+                // 1. 只呼叫一次 API，抓取「一張」隨機狗狗圖片
+                const api_url = 'https://dog.ceo/api/breeds/image/random';
+                const response = await fetch(api_url);
+                
+                if (!response.ok) throw new Error('API request failed');
+                const data = await response.json();
+                if (data.status !== 'success') throw new Error('API returned failure status');
+                
+                const dogUrl = data.message;
+
+                // 2. 將【同一張圖片網址】同時設定給左邊和右邊
+                leftImg.src = dogUrl;
+                rightImg.src = dogUrl;
+                
+                leftImg.alt = '左側狗狗(不變形)';
+                rightImg.alt = '右側狗狗(變形)';
+
+            } catch (error) {
+                console.error('Error fetching dog images:', error);
+                leftImg.alt = '無法載入圖片';
+                rightImg.alt = '無法載入圖片';
+            }
+        }
+
+        // 網頁開啟時執行
+        window.onload = setRandomDogImages;
+    </script>
+
+</body>
+</html>
